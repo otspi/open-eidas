@@ -130,7 +130,20 @@ jobs:
       # production ne fait d'opération privée avec la crate : voir
       # docs/ARCHITECTURE.md §10 et l'étape de garde ci-dessous (constat S-1).
       - name: cargo audit
-        run: cargo audit --ignore RUSTSEC-2023-0071
+        run: cargo audit --ignore RUSTSEC-2023-0071 --ignore RUSTSEC-2026-0459
+
+      # RUSTSEC-2026-0459 (CVE du SQLite embarqué par libsqlite3-sys) est écarté
+      # parce que la crate figure au Cargo.lock (pilote SQLite optionnel de sqlx,
+      # non activé) sans être compilée dans aucune cible : la corriger demande
+      # sqlx 0.9. La garde échoue dès qu'elle entre dans le graphe de construction.
+      - name: libsqlite3-sys absent du graphe de construction
+        run: |
+          graph=$(cargo tree --workspace --target all -e all -i libsqlite3-sys)
+          if [ -n "$graph" ]; then
+            echo "$graph"
+            echo "libsqlite3-sys est compilé : l'exclusion de RUSTSEC-2026-0459 ne tient plus" >&2
+            exit 1
+          fi
 
       # Constat H-2 : SoftwareToken garde la clé privée en mémoire du processus.
       # Aucun binaire de production ne doit la compiler (feature `testing`

@@ -383,6 +383,11 @@ Constat S-1 de l'audit du 2026-09-25 (EN 319 401 `REQ-7.7-03`,
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
   ghcr.io/otspi/<image>@<empreinte>`. Cette étape ne tourne que sur `dev` : elle
   n'est pas exercée par les PR.
+- **Exclusion de RUSTSEC-2026-0459** (CVE du SQLite embarqué par
+  `libsqlite3-sys`). La crate figure au `Cargo.lock` par le pilote SQLite
+  optionnel de `sqlx`, que le projet n'active pas (PostgreSQL seul) : elle n'est
+  compilée dans aucune cible, ce que la CI vérifie (étape « libsqlite3-sys absent
+  du graphe de construction »). À retirer au passage à `sqlx` 0.9.
 - **Exclusion de RUSTSEC-2023-0071** (`rsa`, attaque de Marvin par canal
   auxiliaire sur les opérations **privées** RSA (déchiffrement, signature)). Elle est écartée par
   `cargo audit --ignore RUSTSEC-2023-0071`, pour une raison vérifiable : **aucun
